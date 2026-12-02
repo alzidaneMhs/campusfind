@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | Dashboard</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <section class="hero">
+    <div>
+      <h1 id="hello">Welcome back!</h1>
+      <p>Together, let's find what you've lost or found on campus.</p>
+    </div>
+    <form class="search-bar" id="heroSearch"><span id="si"></span><input class="input" name="q" placeholder="Search items, e.g. wallet, ID card..."></form>
+  </section>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="quick-actions">
+    <a class="btn btn-primary" href="post.html?type=lost">+ Report Lost Item</a>
+    <a class="btn btn-secondary" href="post.html?type=found">+ Report Found Item</a>
+    <a class="btn btn-outline" href="browse.html">Browse All Items</a>
+  </div>
+
+  <div class="section-title"><h2>Recent posts</h2><a href="browse.html">See all</a></div>
+  <div class="items-grid" id="recent"></div>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin()) {
+  renderNavbar("dashboard.html");
+  hello.textContent = `Welcome back, ${Auth.user.name}!`;
+  si.outerHTML = ICON.search;
+  heroSearch.onsubmit = (e) => { e.preventDefault(); location.href = "browse.html?q=" + encodeURIComponent(heroSearch.q.value); };
+
+  API.stats().then((s) => {
+    const tiles = [
+      [ICON.post, s.total_posts, "Total Posts", "var(--primary-soft)", "var(--primary)"],
+      [ICON.check, s.returned_items, "Returned Items", "var(--found-soft)", "var(--found)"],
+      [ICON.clock, s.pending_claims, "Pending Claims", "var(--pending-soft)", "var(--pending)"],
+      [ICON.user, s.my_posts, "My Posts", "var(--secondary-soft)", "var(--secondary)"],
+    ];
+    stats.innerHTML = tiles.map(([ic, n, l, bg, fg]) =>
+      `<div class="card stat"><span class="ic" style="background:${bg};color:${fg}">${ic}</span><div><b>${n}</b><span>${l}</span></div></div>`).join("");
+  }).catch((e) => toast(e.message, true));
+
+  API.items({ status: "open" }).then((items) => {
+    recent.innerHTML = items.slice(0, 4).map(itemCard).join("") || '<div class="empty">No posts yet.</div>';
+  }).catch((e) => toast(e.message, true));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | My Posts</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="page-head"><div><h1>My Posts</h1><p>Items you reported, and the claims other people made on them.</p></div>
+    <a class="btn btn-secondary" href="post.html">+ Post Item</a></div>
+  <div class="card" style="overflow:hidden"><table class="table">
+    <thead><tr><th>Item</th><th>Type</th><th>Location</th><th>Date</th><th>Status</th><th>Claims</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+
+  <div class="section-title"><h2>Claims on my posts</h2></div>
+  <div class="card" style="overflow:hidden"><table class="table">
+    <thead><tr><th>Item</th><th>Claimant</th><th>Message</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody id="received"></tbody></table></div>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin()) {
+  renderNavbar("my-posts.html");
+  async function load() {
+    const [items, claims] = await Promise.all([API.myItems(), API.claims({ scope: "received" })]);
+    rows.innerHTML = items.map((it) => `<tr>
+      <td><a href="detail.html?id=${it.id}"><b>${esc(it.name)}</b></a></td><td>${badge(it.type)}</td>
+      <td>${esc(it.location)}</td><td>${fmtDate(it.date)}</td><td>${badge(it.status)}</td><td>${it.claim_count}</td>
+      <td><div class="actions"><a class="btn btn-outline btn-sm" href="post.html?id=${it.id}">Edit</a>
+      <button class="btn btn-danger btn-sm" data-del="${it.id}">Delete</button></div></td></tr>`).join("")
+      || '<tr><td colspan="7" class="empty">You have not posted anything yet.</td></tr>';
+    received.innerHTML = claims.map((c) => `<tr><td>${esc(c.item_name)}</td><td>${esc(c.claimant_name)}</td>
+      <td>${esc(c.message)}</td><td>${fmtDate(c.created_at)}</td><td>${badge(c.status)}</td></tr>`).join("")
+      || '<tr><td colspan="5" class="empty">No claims on your posts yet.</td></tr>';
+    rows.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+      if (!(await modal({ title: "Delete this post?", text: "This also removes all claims on it.", okText: "Delete", danger: true }))) return;
+      try { await API.deleteItem(b.dataset.del); toast("Post deleted"); load(); } catch (e) { toast(e.message, true); }
+    });
+  }
+  load().catch((e) => toast(e.message, true));
+}
+</script>
+</body>
+</html>

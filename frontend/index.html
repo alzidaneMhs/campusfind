@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | Login / Register</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <section class="auth-side">
+    <div class="brand"><span class="logo" id="lg"></span>CampusFind</div>
+    <div>
+      <h1>Lost something?<br>Found something?</h1>
+      <p>One place for the whole campus to report lost and found items, search them, and get them back to their owners safely.</p>
+    </div>
+    <div class="auth-feats">
+      <div><span class="dot" id="i1"></span>Post lost or found items in one short form</div>
+      <div><span class="dot" id="i2"></span>Search by keyword, category, type and status</div>
+      <div><span class="dot" id="i3"></span>Every claim is verified by campus security</div>
+    </div>
+  </section>
+
+  <section class="auth-form">
+    <div class="auth-box">
+      <div class="tabs"><button class="active" data-tab="login">Login</button><button data-tab="register">Register</button></div>
+
+      <form id="loginForm">
+        <h2>Welcome back</h2><p>Log in with your campus email.</p>
+        <div class="field"><label>Email address</label><input class="input" name="email" type="email" placeholder="you@student.telkomuniversity.ac.id" required></div>
+        <div class="field"><label>Password</label><input class="input" name="password" type="password" placeholder="••••••••" required></div>
+        <button class="btn btn-primary btn-block">Login</button>
+        <div class="demo"><b>Demo accounts</b><br>User: htet@student.telkomuniversity.ac.id / password123<br>Admin: admin@campusfind.id / admin123</div>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <h2>Create an account</h2><p>It only takes a minute.</p>
+        <div class="field"><label>Full name</label><input class="input" name="name" placeholder="e.g. Htet Wai Yan" required></div>
+        <div class="field"><label>Email address</label><input class="input" name="email" type="email" placeholder="you@student.telkomuniversity.ac.id" required></div>
+        <div class="grid-2">
+          <div class="field"><label>Phone (optional)</label><input class="input" name="phone" placeholder="08xx-xxxx-xxxx"></div>
+          <div class="field"><label>Password</label><input class="input" name="password" type="password" placeholder="min. 6 characters" minlength="6" required></div>
+        </div>
+        <button class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </section>
+</div>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (Auth.token) location.href = "dashboard.html";
+lg.innerHTML = ICON.logo; i1.innerHTML = ICON.post; i2.innerHTML = ICON.search; i3.innerHTML = ICON.shield;
+
+document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
+  loginForm.classList.toggle("hidden", b.dataset.tab !== "login");
+  registerForm.classList.toggle("hidden", b.dataset.tab !== "register");
+});
+
+const done = ({ token, user }) => { Auth.save(token, user); location.href = "dashboard.html"; };
+loginForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(loginForm));
+  try { done(await API.login(f.email, f.password)); } catch (err) { toast(err.message, true); }
+};
+registerForm.onsubmit = async (e) => {
+  e.preventDefault();
+  try { done(await API.register(Object.fromEntries(new FormData(registerForm)))); } catch (err) { toast(err.message, true); }
+};
+</script>
+</body>
+</html>

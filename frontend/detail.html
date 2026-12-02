@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | Post Details</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <a href="browse.html" class="muted">&lt; Back to Browse</a>
+  <div class="detail-layout" id="view" style="margin-top:16px"></div>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin()) {
+  renderNavbar("browse.html");
+  const id = Number(qs("id"));
+  const me = Auth.user;
+
+  async function load() {
+    let it;
+    try { it = await API.item(id); } catch (e) { view.innerHTML = `<div class="card empty">${esc(e.message)}</div>`; return; }
+    const isOwner = it.owner_id === me.id;
+    const canManage = isOwner || me.role === "admin";
+    const claimLabel = it.type === "found" ? "This is mine, claim item" : "I found this item";
+    const contact = it.contact
+      ? `<div class="contact-box open"><b>Contact details</b><div class="kv" style="margin:8px 0 0">
+          <dt>Name</dt><dd>${esc(it.contact.name)}</dd><dt>Email</dt><dd>${esc(it.contact.email)}</dd><dt>Phone</dt><dd>${esc(it.contact.phone || "Not provided")}</dd></div></div>`
+      : `<div class="contact-box locked" style="display:flex;gap:10px;align-items:center">${ICON.lock}<span>Contact details are shown after campus security approves your claim.</span></div>`;
+
+    view.innerHTML = `
+      <div class="card thumb detail-img ${it.type}">${it.image_url ? `<img src="${esc(it.image_url)}" alt="">` : catIcon(it.category, 120)}</div>
+      <div class="card card-pad">
+        <div style="display:flex;gap:6px">${badge(it.type)}${badge(it.status)}</div>
+        <h1 style="font-size:28px;margin-top:10px">${esc(it.name)}</h1>
+        <dl class="kv">
+          <dt>Category</dt><dd>${esc(it.category)}</dd>
+          <dt>${it.type === "found" ? "Place found" : "Place lost"}</dt><dd>${esc(it.location)}</dd>
+          <dt>${it.type === "found" ? "Date found" : "Date lost"}</dt><dd>${fmtDate(it.date)}</dd>
+          <dt>Posted by</dt><dd>${esc(it.owner_name)}</dd>
+          <dt>Claims</dt><dd>${it.claim_count}</dd>
+        </dl>
+        <p>${esc(it.description) || '<span class="muted">No description.</span>'}</p>
+        ${contact}
+        <div class="actions" style="margin-top:20px">
+          ${!isOwner && it.status !== "returned" ? `<button class="btn btn-primary" id="claimBtn">${claimLabel}</button>` : ""}
+          ${canManage ? `<a class="btn btn-outline" href="post.html?id=${it.id}">Edit</a><button class="btn btn-danger" id="delBtn">Delete</button>` : ""}
+        </div>
+      </div>`;
+
+    document.getElementById("claimBtn")?.addEventListener("click", async () => {
+      const v = await modal({
+        title: claimLabel, okText: "Submit Claim",
+        text: "Describe something only the real owner/finder would know. Campus security will verify it.",
+        fields: [{ name: "message", label: "Your proof / message", type: "textarea" }],
+      });
+      if (!v) return;
+      try { await API.createClaim(id, v.message); toast("Claim submitted, waiting for approval"); load(); }
+      catch (e) { toast(e.message, true); }
+    });
+    document.getElementById("delBtn")?.addEventListener("click", async () => {
+      if (!(await modal({ title: "Delete this post?", text: "This also removes all claims on it.", okText: "Delete", danger: true }))) return;
+      try { await API.deleteItem(id); location.href = "my-posts.html"; } catch (e) { toast(e.message, true); }
+    });
+  }
+  load();
+}
+</script>
+</body>
+</html>

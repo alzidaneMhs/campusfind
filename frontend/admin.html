@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | Admin</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="page-head"><div><h1>Admin Panel</h1><p>Campus security: verify claims and manage users.</p></div></div>
+  <div class="subtabs" id="tabs"><button class="active" data-t="claims">Claim Review</button><button data-t="users">Manage Users</button></div>
+
+  <div class="card" style="overflow:hidden" id="claimsPane"><table class="table">
+    <thead><tr><th>Item</th><th>Claimant</th><th>Proof message</th><th>Date</th><th>Status</th><th>Decision</th></tr></thead>
+    <tbody id="claimRows"></tbody></table></div>
+
+  <div class="card hidden" style="overflow:hidden" id="usersPane"><table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+    <tbody id="userRows"></tbody></table></div>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin(true)) {
+  renderNavbar("admin.html");
+  tabs.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    tabs.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    claimsPane.classList.toggle("hidden", b.dataset.t !== "claims");
+    usersPane.classList.toggle("hidden", b.dataset.t !== "users");
+  });
+
+  async function loadClaims() {
+    const claims = await API.claims({ scope: "all" });
+    claimRows.innerHTML = claims.map((c) => `<tr>
+      <td><a href="detail.html?id=${c.item_id}"><b>${esc(c.item_name)}</b></a> ${c.item_type ? badge(c.item_type) : ""}</td>
+      <td>${esc(c.claimant_name)}</td><td>${esc(c.message)}</td><td>${fmtDate(c.created_at)}</td><td>${badge(c.status)}</td>
+      <td>${c.status === "pending" ? `<div class="actions"><button class="btn btn-success btn-sm" data-ok="${c.id}">Approve</button>
+        <button class="btn btn-danger btn-sm" data-no="${c.id}">Reject</button></div>` : '-'}</td></tr>`).join("")
+      || '<tr><td colspan="6" class="empty">No claims yet.</td></tr>';
+    const decide = (id, d) => API.decide(id, d).then(() => { toast(`Claim ${d}`); loadClaims(); }).catch((e) => toast(e.message, true));
+    claimRows.querySelectorAll("[data-ok]").forEach((b) => b.onclick = () => decide(b.dataset.ok, "approved"));
+    claimRows.querySelectorAll("[data-no]").forEach((b) => b.onclick = () => decide(b.dataset.no, "rejected"));
+  }
+
+  async function loadUsers() {
+    const users = await API.users();
+    userRows.innerHTML = users.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${esc(u.phone || "-")}</td>
+      <td>${u.role === "admin" ? '<span class="badge badge-open">admin</span>' : '<span class="badge badge-rejected">user</span>'}</td>
+      <td>${fmtDate(u.created_at)}</td>
+      <td>${u.id !== Auth.user.id ? `<div class="actions"><button class="btn btn-outline btn-sm" data-edit="${u.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${u.id}">Delete</button></div>` : ""}</td></tr>`).join("");
+    userRows.querySelectorAll("[data-edit]").forEach((b) => b.onclick = async () => {
+      const u = users.find((x) => x.id == b.dataset.edit);
+      const v = await modal({ title: "Edit user", okText: "Save", fields: [
+        { name: "name", label: "Name", value: u.name }, { name: "phone", label: "Phone", value: u.phone },
+        { name: "role", label: "Role (user / admin)", value: u.role }] });
+      if (v) { try { await API.updateUser(u.id, v); toast("User updated"); loadUsers(); } catch (e) { toast(e.message, true); } }
+    });
+    userRows.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+      if (!(await modal({ title: "Delete this user?", text: "Their posts and claims are removed too.", okText: "Delete", danger: true }))) return;
+      try { await API.deleteUser(b.dataset.del); toast("User deleted"); loadUsers(); } catch (e) { toast(e.message, true); }
+    });
+  }
+  loadClaims().catch((e) => toast(e.message, true));
+  loadUsers().catch((e) => toast(e.message, true));
+}
+</script>
+</body>
+</html>

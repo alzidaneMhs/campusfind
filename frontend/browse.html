@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | Browse Items</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="page-head"><div><h1>Browse Items</h1><p id="count">Loading...</p></div></div>
+  <div class="browse-layout">
+    <aside class="card card-pad filter-panel">
+      <h3>Filter</h3>
+      <form id="filters">
+        <div class="field"><label>Keyword</label><div class="search-bar"><span id="si"></span><input class="input" name="q" placeholder="Search items..."></div></div>
+        <div class="field"><label>Category</label><select class="input" name="category"><option value="">All categories</option></select></div>
+        <div class="field"><label>Type</label><select class="input" name="type"><option value="">All (Lost / Found)</option><option value="lost">Lost</option><option value="found">Found</option></select></div>
+        <div class="field"><label>Status</label><select class="input" name="status"><option value="">All status</option><option value="open">Open</option><option value="claimed">Claimed</option><option value="returned">Returned</option></select></div>
+        <button type="button" class="btn btn-outline btn-block" id="reset">Reset filters</button>
+      </form>
+    </aside>
+    <section class="items-grid" id="grid"></section>
+  </div>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin()) {
+  renderNavbar("browse.html");
+  si.outerHTML = ICON.search;
+  filters.q.value = qs("q") || "";
+
+  API.categories().then((cats) => {
+    filters.category.insertAdjacentHTML("beforeend", cats.map((c) => `<option>${esc(c)}</option>`).join(""));
+  });
+
+  let timer;
+  async function load() {
+    const params = Object.fromEntries([...new FormData(filters)].filter(([, v]) => v));
+    try {
+      const items = await API.items(params);
+      count.textContent = `${items.length} item${items.length === 1 ? "" : "s"} found`;
+      grid.innerHTML = items.map(itemCard).join("") || '<div class="card empty" style="grid-column:1/-1">No items match your filters.</div>';
+    } catch (e) { toast(e.message, true); }
+  }
+  filters.oninput = () => { clearTimeout(timer); timer = setTimeout(load, 250); };
+  filters.onsubmit = (e) => e.preventDefault();
+  reset.onclick = () => { filters.reset(); load(); };
+  load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | Post Item</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container" style="max-width:860px">
+  <div class="page-head"><div><h1 id="title">Post a New Item</h1><p>Fill in the details so others can recognise the item.</p></div></div>
+  <form class="card card-pad" id="form">
+    <div class="field"><label>Item type</label>
+      <div class="radio-group">
+        <label class="radio-pill" data-v="lost"><input type="radio" name="type" value="lost">I lost something</label>
+        <label class="radio-pill" data-v="found"><input type="radio" name="type" value="found">I found something</label>
+      </div></div>
+    <div class="grid-2">
+      <div class="field"><label>Item name</label><input class="input" name="name" placeholder="e.g. Black Wallet" required></div>
+      <div class="field"><label>Category</label><select class="input" name="category" required><option value="">Select category</option></select></div>
+      <div class="field"><label>Date lost / found</label><input class="input" type="date" name="date" required></div>
+      <div class="field"><label>Location</label><input class="input" name="location" placeholder="e.g. Library, Main Hall" required></div>
+    </div>
+    <div class="field"><label>Image URL (optional)</label><input class="input" name="image_url" placeholder="https://..."></div>
+    <div class="field"><label>Description</label><textarea class="input" name="description" placeholder="Color, brand, special marks, etc"></textarea></div>
+    <div class="field hidden" id="statusField"><label>Status</label>
+      <select class="input" name="status"><option value="open">Open</option><option value="claimed">Claimed</option><option value="returned">Returned</option></select></div>
+    <div class="actions" style="justify-content:flex-end">
+      <a class="btn btn-outline" href="javascript:history.back()">Cancel</a>
+      <button class="btn btn-primary" id="submitBtn">Submit Post</button>
+    </div>
+  </form>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin()) {
+  renderNavbar("");
+  const editId = qs("id");
+  const pills = document.querySelectorAll(".radio-pill");
+  const setType = (v) => {
+    pills.forEach((p) => {
+      p.className = "radio-pill" + (p.dataset.v === v ? " sel-" + v : "");
+      p.querySelector("input").checked = p.dataset.v === v;
+    });
+  };
+  pills.forEach((p) => p.onclick = () => setType(p.dataset.v));
+  setType(qs("type") || "lost");
+  form.date.value = new Date().toISOString().slice(0, 10);
+
+  API.categories().then(async (cats) => {
+    form.category.insertAdjacentHTML("beforeend", cats.map((c) => `<option>${esc(c)}</option>`).join(""));
+    if (editId) {
+      const it = await API.item(editId);
+      title.textContent = "Edit Post"; submitBtn.textContent = "Save Changes";
+      statusField.classList.remove("hidden");
+      ["name", "category", "date", "location", "image_url", "description", "status"].forEach((k) => form[k].value = it[k] || "");
+      setType(it.type);
+    }
+  });
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(form));
+    if (!editId) delete body.status;
+    try {
+      const it = editId ? await API.updateItem(editId, body) : await API.createItem(body);
+      location.href = "detail.html?id=" + it.id;
+    } catch (err) { toast(err.message, true); }
+  };
+}
+</script>
+</body>
+</html>

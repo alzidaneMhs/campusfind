@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusFind | My Claims</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+  <div class="page-head"><div><h1>My Claims</h1><p>Track the status of claims you submitted.</p></div></div>
+  <div class="subtabs" id="tabs">
+    <button class="active" data-s="">All</button><button data-s="pending">Pending</button>
+    <button data-s="approved">Approved</button><button data-s="rejected">Rejected</button></div>
+  <div class="card" style="overflow:hidden"><table class="table">
+    <thead><tr><th>Item</th><th>My message</th><th>Submitted</th><th>Status</th><th></th></tr></thead>
+    <tbody id="rows"></tbody></table></div>
+</main>
+<script src="js/config.js"></script><script src="js/api.js"></script><script src="js/ui.js"></script>
+<script>
+if (requireLogin()) {
+  renderNavbar("my-claims.html");
+  let status = "";
+  tabs.querySelectorAll("button").forEach((b) => b.onclick = () => {
+    tabs.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    status = b.dataset.s; load();
+  });
+  async function load() {
+    const claims = await API.claims({ scope: "mine", status });
+    rows.innerHTML = claims.map((c) => `<tr>
+      <td><a href="detail.html?id=${c.item_id}"><b>${esc(c.item_name)}</b></a> ${c.item_type ? badge(c.item_type) : ""}</td>
+      <td>${esc(c.message)}</td><td>${fmtDate(c.created_at)}</td><td>${badge(c.status)}</td>
+      <td>${c.status === "pending" ? `<div class="actions"><button class="btn btn-outline btn-sm" data-edit="${c.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-del="${c.id}">Cancel</button></div>` : ""}</td></tr>`).join("")
+      || '<tr><td colspan="5" class="empty">No claims here.</td></tr>';
+    rows.querySelectorAll("[data-edit]").forEach((b) => b.onclick = async () => {
+      const c = claims.find((x) => x.id == b.dataset.edit);
+      const v = await modal({ title: "Edit claim", okText: "Save", fields: [{ name: "message", label: "Message", type: "textarea", value: c.message }] });
+      if (v) { try { await API.updateClaim(c.id, v.message); toast("Claim updated"); load(); } catch (e) { toast(e.message, true); } }
+    });
+    rows.querySelectorAll("[data-del]").forEach((b) => b.onclick = async () => {
+      if (!(await modal({ title: "Cancel this claim?", okText: "Cancel claim", danger: true }))) return;
+      try { await API.deleteClaim(b.dataset.del); toast("Claim cancelled"); load(); } catch (e) { toast(e.message, true); }
+    });
+  }
+  load().catch((e) => toast(e.message, true));
+}
+</script>
+</body>
+</html>
