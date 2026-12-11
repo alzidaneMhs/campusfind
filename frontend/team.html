@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusFind | Our Team</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    .team-hero {
+      justify-content: center;
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .team-card {
+      text-align: center;
+      padding: 32px 20px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .team-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+    }
+
+    .team-avatar {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-head);
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .team-card:nth-child(even) .team-avatar {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+
+    .team-card h3 {
+      font-size: 17px;
+      min-height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 8px;
+    }
+
+    .team-id {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .team-about {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .team-about p {
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .team-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <section class="hero team-hero">
+    <div>
+      <h1>Meet Our Team</h1>
+      <p>The people behind CampusFind</p>
+      <p>Group 6 | IF-48-INT</p>
+    </div>
+  </section>
+
+  <div class="section-title">
+    <h2>Team Members</h2>
+  </div>
+
+  <section class="team-grid">
+
+    <article class="card team-card">
+      <div class="team-avatar">MA</div>
+      <h3>Muhammad Alzidane Mahesa</h3>
+      <p class="team-id">103012440011</p>
+      <span class="badge badge-open">Informatics</span>
+    </article>
+
+    <article class="card team-card">
+      <div class="team-avatar">FM</div>
+      <h3>Faizal Musyarof</h3>
+      <p class="team-id">103012440014</p>
+      <span class="badge badge-open">Informatics</span>
+    </article>
+
+    <article class="card team-card">
+      <div class="team-avatar">CL</div>
+      <h3>Carrol Estevao Lay</h3>
+      <p class="team-id">103012450002</p>
+      <span class="badge badge-open">Informatics</span>
+    </article>
+
+    <article class="card team-card">
+      <div class="team-avatar">HW</div>
+      <h3>Htet Wai Yan</h3>
+      <p class="team-id">103012450003</p>
+      <span class="badge badge-open">Informatics</span>
+    </article>
+
+  </section>
+
+  <section class="card card-pad team-about">
+    <h2>About Our Project</h2>
+    <p>
+      CampusFind is a campus lost and found web application
+      developed by Group 6 for the Distributed and Cloud
+      Computing course at Telkom University.
+    </p>
+    <p>
+      Our goal is to help students and staff report lost
+      and found items and reconnect them with their owners.
+    </p>
+  </section>
+
+  <footer class="team-footer">
+    CampusFind | Group 6 | Telkom University
+  </footer>
+
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/ui.js"></script>
+
+<script>
+  if (requireLogin()) {
+    renderNavbar("team.html");
+  }
+</script>
+
+</body>
+</html>

@@ -1,4 +1,5 @@
 # dummy data, we dont use database so everything is saved in dict
+import os
 from werkzeug.security import generate_password_hash
 
 # USERS
@@ -7,7 +8,7 @@ USERS = {
         "id": 1,
         "name": "Campus Security",
         "email": "admin@campusfind.id",
-        "password": generate_password_hash("admin123"),
+        "password": generate_password_hash(os.environ["ADMIN_PASSWORD"]),
         "phone": "022-7564108",
         "role": "admin",
         "created_at": "2026-11-01",
@@ -16,7 +17,7 @@ USERS = {
         "id": 2,
         "name": "Htet Wai Yan",
         "email": "htet@student.telkomuniversity.ac.id",
-        "password": generate_password_hash("password123"),
+        "password": generate_password_hash(os.environ["DEMO_USER_PASSWORD"]),
         "phone": "0812-1111-2222",
         "role": "user",
         "created_at": "2026-11-05",
@@ -25,7 +26,7 @@ USERS = {
         "id": 3,
         "name": "Carrol Estevao Lay",
         "email": "carrol@student.telkomuniversity.ac.id",
-        "password": generate_password_hash("password123"),
+        "password": generate_password_hash(os.environ["DEMO_USER_PASSWORD"]),
         "phone": "0813-3333-4444",
         "role": "user",
         "created_at": "2026-11-06",
@@ -34,7 +35,7 @@ USERS = {
         "id": 4,
         "name": "Faizal Musyarof",
         "email": "faizal@student.telkomuniversity.ac.id",
-        "password": generate_password_hash("password123"),
+        "password": generate_password_hash(os.environ["DEMO_USER_PASSWORD"]),
         "phone": "0814-5555-6666",
         "role": "user",
         "created_at": "2026-11-07",

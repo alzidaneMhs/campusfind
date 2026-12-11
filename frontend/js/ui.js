@@ -40,8 +40,12 @@ function requireLogin(adminOnly = false) {
 function renderNavbar(active) {
   const u = Auth.user || {};
   const links = [
-    ["dashboard.html", "Home"], ["browse.html", "Browse"], ["my-posts.html", "My Posts"], ["my-claims.html", "My Claims"],
-  ];
+  ["dashboard.html", "Home"],
+  ["browse.html", "Browse"],
+  ["my-posts.html", "My Posts"],
+  ["my-claims.html", "My Claims"],
+  ["team.html", "Our Team"],
+];
   if (u.role === "admin") links.push(["admin.html", "Admin"]);
   const nav = document.createElement("nav");
   nav.className = "navbar";
