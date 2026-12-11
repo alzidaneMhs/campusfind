@@ -1,2 +1,3 @@
-// change this to the EC2 ip when deploy
-window.API_BASE = window.API_BASE || "http://localhost:5000";
+// CampusFind cloud backend
+window.API_BASE = window.API_BASE ||
+    "https://htetwaiyan.pythonanywhere.com";
