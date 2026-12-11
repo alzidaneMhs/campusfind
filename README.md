@@ -1,14 +1,17 @@
 
 # CampusFind
 
-CampusFind is a lost and found web application for campus.
+CampusFind is a campus lost and found web application.
 
 - Group: 6
 - Class: IF-48-INT
 - Course: Distributed and Cloud Computing
 - University: Telkom University
 
-Users can post lost or found items, search for items, and submit claims. Administrators (campus security) can approve or reject claims.
+## Live Application
+
+- Frontend: https://campusfind-group6.vercel.app
+- Backend: https://htetwaiyan.pythonanywhere.com
 
 ## Team Members
 
@@ -22,17 +25,19 @@ Users can post lost or found items, search for items, and submit claims. Adminis
 ## Technologies
 
 - Frontend: HTML, CSS, JavaScript
-- Backend: Python Flask (REST API)
+- Backend: Python Flask REST API
 - Data Storage: Python dictionaries
 - Version Control: Git and GitHub
+- Frontend Hosting: Vercel
+- Backend Hosting: PythonAnywhere
 
 ## Features
 
 - User registration and login
 - Lost and found item posting
 - Search and filter items
-- Manage personal posts
-- Submit and manage claims
+- Personal post management
+- Claim submission and management
 - Admin claim approval and rejection
 - Dashboard statistics
 - Group members' profile page
@@ -66,9 +71,8 @@ campusfind/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/alzidaneMhs/campusfind.git
+git clone -b assignment-12 https://github.com/alzidaneMhs/campusfind.git
 cd campusfind
-git switch assignment-12
 ```
 
 ### 2. Create a virtual environment
@@ -88,14 +92,12 @@ python -m pip install -r backend\requirements.txt
 
 ### 4. Configure environment variables
 
-Windows CMD:
-
 ```cmd
 set ADMIN_PASSWORD=your_admin_password
 set DEMO_USER_PASSWORD=your_user_password
 ```
 
-Replace the placeholder values with your own passwords.
+Replace the placeholders with your own passwords.
 
 ### 5. Run the backend
 
@@ -104,11 +106,18 @@ cd backend
 python app.py
 ```
 
-Backend URL:
+Backend URL: http://localhost:5000
 
-http://localhost:5000
+### 6. Configure the frontend
 
-### 6. Run the frontend
+For local backend testing, change the API URL in
+`frontend/js/config.js` to:
+
+```javascript
+window.API_BASE = window.API_BASE || "http://localhost:5000";
+```
+
+### 7. Run the frontend
 
 Open a separate terminal from the project root:
 
@@ -117,25 +126,9 @@ cd frontend
 python -m http.server 8080
 ```
 
-Frontend URL:
+Frontend URL: http://localhost:8080
 
-http://localhost:8080
-
-Keep both terminals running while using the application.
-
-## API Configuration
-
-The frontend API URL is configured in:
-
-`frontend/js/config.js`
-
-For local development, the frontend connects to:
-
-```javascript
-window.API_BASE = window.API_BASE || "http://localhost:5000";
-```
-
-For cloud deployment, configure the API URL to point to the deployed backend.
+Keep both terminals running during local testing.
 
 ## Environment Variables
 
@@ -144,45 +137,74 @@ For cloud deployment, configure the API URL to point to the deployed backend.
 | ADMIN_PASSWORD | Administrator account password |
 | DEMO_USER_PASSWORD | Demo user account password |
 
-Passwords are configured through environment variables and must not be committed to the repository.
+Passwords must not be committed to GitHub.
 
 ## API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/auth/register | Register a user |
+| POST | /api/auth/register | Register user |
 | POST | /api/auth/login | User login |
 | GET | /api/users | Get all users (admin) |
-| GET, PUT, DELETE | /api/users/id | View, update or delete a user |
+| GET, PUT, DELETE | /api/users/id | Manage user |
 | GET | /api/items | Get and filter items |
-| POST | /api/items | Create an item post |
-| GET, PUT, DELETE | /api/items/id | View, update or delete an item |
+| POST | /api/items | Create item post |
+| GET, PUT, DELETE | /api/items/id | Manage item |
 | GET | /api/claims | Get claims |
-| POST | /api/claims | Submit a claim |
-| PUT, DELETE | /api/claims/id | Edit or cancel a claim |
-| PATCH | /api/claims/id/decision | Approve or reject a claim |
-| GET | /api/stats | Get dashboard statistics |
+| POST | /api/claims | Submit claim |
+| PUT, DELETE | /api/claims/id | Manage claim |
+| PATCH | /api/claims/id/decision | Approve or reject claim |
+| GET | /api/stats | Dashboard statistics |
 
 ## Assignment 12 - PaaS Deployment
 
-The planned cloud deployment architecture consists of:
+### Frontend Deployment
 
-- Frontend: Vercel
-- Backend: Render
-- Source Code: GitHub
+- Provider: Vercel
+- Plan: Hobby (Free)
+- Project: campusfind-group6
+- Method: Vercel CLI
+- Environment: Production
+- Status: Successfully deployed
+
+Production deployment command:
+
+```bash
+cd frontend
+vercel --prod
+```
+
+### Backend Deployment
+
+- Provider: PythonAnywhere
+- Plan: Beginner (Free)
+- Runtime: Python 3.12
+- Framework: Flask
+- Configuration: WSGI
+- Virtual Environment: campusfind-env
+- Status: Successfully deployed
+
+### Deployment Architecture
+
+Browser → Vercel Frontend → HTTPS REST API → PythonAnywhere Backend
 
 ### Deployment Status
 
-- Group profile page: Completed
-- Local application testing: Completed
-- Backend deployment: Pending
-- Frontend deployment: Pending
+- [x] Group members' profile page
+- [x] Local application testing
+- [x] Environment variable configuration
+- [x] Backend cloud deployment
+- [x] Frontend cloud deployment
+- [x] Online application testing
 
-## Data Storage Limitations
+## Limitations
 
-CampusFind uses Python dictionaries for in-memory data storage instead of a database.
+CampusFind uses Python dictionaries for in-memory data
+storage instead of a database. Runtime data and login
+sessions may be lost when the backend restarts.
 
-Changes made during application runtime may be lost when the backend restarts. This approach is intended for educational and demonstration purposes.
+The free PythonAnywhere web application requires
+monthly renewal to remain accessible.
 
 ## Future Improvements
 
@@ -193,4 +215,6 @@ Changes made during application runtime may be lost when the backend restarts. T
 
 ## Project Purpose
 
-This application was developed as an academic group project for the Distributed and Cloud Computing course at Telkom University.
+This application was developed as an academic group
+project for the Distributed and Cloud Computing
+course at Telkom University.
