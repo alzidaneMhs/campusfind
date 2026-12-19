@@ -1,68 +1,220 @@
+
 # CampusFind
 
-Lost & found web app for campus. Group 6 - IF-48-INT - Distributed and Cloud Computing.
+CampusFind is a campus lost and found web application.
 
-Users can post lost/found items, search them, and claim an item. Admin (campus security) approves or rejects the claim.
+- Group: 6
+- Class: IF-48-INT
+- Course: Distributed and Cloud Computing
+- University: Telkom University
 
-- frontend: HTML, CSS, JavaScript
-- backend: Python Flask (REST API)
-- no database, data is stored in python dict (backend/data.py)
+## Live Application
 
-## How to run
+- Frontend: https://campusfind-group6.vercel.app
+- Backend: https://htetwaiyan.pythonanywhere.com
 
-Backend (port 5000)
+## Team Members
+
+| Name | Student ID |
+|---|---|
+| Muhammad Alzidane Mahesa | 103012440011 |
+| Faizal Musyarof | 103012440014 |
+| Carrol Estevao Lay | 103012450002 |
+| Htet Wai Yan | 103012450003 |
+
+## Technologies
+
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python Flask REST API
+- Data Storage: Python dictionaries
+- Version Control: Git and GitHub
+- Frontend Hosting: Vercel
+- Backend Hosting: PythonAnywhere
+
+## Features
+
+- User registration and login
+- Lost and found item posting
+- Search and filter items
+- Personal post management
+- Claim submission and management
+- Admin claim approval and rejection
+- Dashboard statistics
+- Group members' profile page
+
+## Project Structure
+
+```text
+campusfind/
+├── backend/
+│   ├── app.py
+│   ├── data.py
+│   └── requirements.txt
+├── frontend/
+│   ├── css/
+│   ├── js/
+│   ├── admin.html
+│   ├── browse.html
+│   ├── dashboard.html
+│   ├── detail.html
+│   ├── index.html
+│   ├── my-claims.html
+│   ├── my-posts.html
+│   ├── post.html
+│   └── team.html
+├── .gitignore
+└── README.md
 ```
+
+## How to Run Locally
+
+### 1. Clone the repository
+
+```bash
+git clone -b assignment-12 https://github.com/alzidaneMhs/campusfind.git
+cd campusfind
+```
+
+### 2. Create a virtual environment
+
+Windows CMD:
+
+```cmd
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```cmd
+python -m pip install -r backend\requirements.txt
+```
+
+### 4. Configure environment variables
+
+```cmd
+set ADMIN_PASSWORD=your_admin_password
+set DEMO_USER_PASSWORD=your_user_password
+```
+
+Replace the placeholders with your own passwords.
+
+### 5. Run the backend
+
+```cmd
 cd backend
-pip install -r requirements.txt
 python app.py
 ```
 
-Frontend (port 8080)
+Backend URL: http://localhost:5000
+
+### 6. Configure the frontend
+
+For local backend testing, change the API URL in
+`frontend/js/config.js` to:
+
+```javascript
+window.API_BASE = window.API_BASE || "http://localhost:5000";
 ```
+
+### 7. Run the frontend
+
+Open a separate terminal from the project root:
+
+```cmd
 cd frontend
 python -m http.server 8080
 ```
 
-Then open http://localhost:8080
+Frontend URL: http://localhost:8080
 
-Test account:
-- user: htet@student.telkomuniversity.ac.id / password123
-- admin: admin@campusfind.id / admin123
+Keep both terminals running during local testing.
 
-If the backend is not on localhost, change the url in `frontend/js/config.js`.
+## Environment Variables
 
-## API
+| Variable | Description |
+|---|---|
+| ADMIN_PASSWORD | Administrator account password |
+| DEMO_USER_PASSWORD | Demo user account password |
 
-| Method | Endpoint | |
+Passwords must not be committed to GitHub.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/auth/register | register |
-| POST | /api/auth/login | login |
-| GET | /api/users | get all users (admin) |
-| GET, PUT, DELETE | /api/users/id | user detail, update, delete |
-| GET | /api/items | get items, can filter with q, category, type, status |
-| POST | /api/items | create post |
-| GET, PUT, DELETE | /api/items/id | item detail, update, delete |
-| GET | /api/claims | get claims |
-| POST | /api/claims | submit claim |
-| PUT, DELETE | /api/claims/id | edit / cancel claim |
-| PATCH | /api/claims/id/decision | approve or reject (admin) |
-| GET | /api/stats | data for dashboard |
+| POST | /api/auth/register | Register user |
+| POST | /api/auth/login | User login |
+| GET | /api/users | Get all users (admin) |
+| GET, PUT, DELETE | /api/users/id | Manage user |
+| GET | /api/items | Get and filter items |
+| POST | /api/items | Create item post |
+| GET, PUT, DELETE | /api/items/id | Manage item |
+| GET | /api/claims | Get claims |
+| POST | /api/claims | Submit claim |
+| PUT, DELETE | /api/claims/id | Manage claim |
+| PATCH | /api/claims/id/decision | Approve or reject claim |
+| GET | /api/stats | Dashboard statistics |
 
-## Run on EC2 (ubuntu)
+## Assignment 12 - PaaS Deployment
 
+### Frontend Deployment
+
+- Provider: Vercel
+- Plan: Hobby (Free)
+- Project: campusfind-group6
+- Method: Vercel CLI
+- Environment: Production
+- Status: Successfully deployed
+
+Production deployment command:
+
+```bash
+cd frontend
+vercel --prod
 ```
-sudo apt update
-sudo apt install python3-pip python3-venv git -y
-git clone <repo url>
-cd campusfind/backend
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-gunicorn -w 2 -b 0.0.0.0:5000 app:app
-```
 
-Don't forget to open port 5000 and 8080 in the security group.
+### Backend Deployment
 
-## Todo
-- image upload
-- deploy with nginx + load balancer
+- Provider: PythonAnywhere
+- Plan: Beginner (Free)
+- Runtime: Python 3.12
+- Framework: Flask
+- Configuration: WSGI
+- Virtual Environment: campusfind-env
+- Status: Successfully deployed
+
+### Deployment Architecture
+
+Browser → Vercel Frontend → HTTPS REST API → PythonAnywhere Backend
+
+### Deployment Status
+
+- [x] Group members' profile page
+- [x] Local application testing
+- [x] Environment variable configuration
+- [x] Backend cloud deployment
+- [x] Frontend cloud deployment
+- [x] Online application testing
+
+## Limitations
+
+CampusFind uses Python dictionaries for in-memory data
+storage instead of a database. Runtime data and login
+sessions may be lost when the backend restarts.
+
+The free PythonAnywhere web application requires
+monthly renewal to remain accessible.
+
+## Future Improvements
+
+- Image upload functionality
+- Persistent database storage
+- Nginx and load balancer integration
+- Improved application security
+
+## Project Purpose
+
+This application was developed as an academic group
+project for the Distributed and Cloud Computing
+course at Telkom University.
