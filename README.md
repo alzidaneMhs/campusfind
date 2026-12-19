@@ -218,3 +218,52 @@ monthly renewal to remain accessible.
 This application was developed as an academic group
 project for the Distributed and Cloud Computing
 course at Telkom University.
+
+
+## Assignment 13 - Twelve-Factor App
+
+### 1. Codebase
+CampusFind maintains its frontend and backend in a single Git
+repository. Git is used for version control and tracking changes.
+
+### 2. Dependencies
+Python dependencies are explicitly declared in
+`backend/requirements.txt` with pinned versions.
+A Python virtual environment (.venv) is used to isolate dependencies.
+
+Install dependencies:
+
+```bash
+python -m pip install -r backend/requirements.txt
+```
+
+### 3. Config
+Development settings and passwords are managed through environment
+variables instead of being hardcoded in the backend source code.
+
+The configuration template is provided in `backend/.env.example`.
+
+| Variable | Description |
+|---|---|
+| HOST | Backend server address |
+| PORT | Backend server port |
+| DEBUG | Enable or disable debugging |
+| ADMIN_PASSWORD | Administrator password |
+| DEMO_USER_PASSWORD | Demo user password |
+
+### Running the Backend Locally (PowerShell)
+
+```powershell
+$env:HOST = "127.0.0.1"
+$env:PORT = "5000"
+$env:DEBUG = "0"
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Admin password" -AsSecureString)).Password
+$env:DEMO_USER_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host "Demo password" -AsSecureString)).Password
+
+python backend/app.py
+```
+
+Health check: http://127.0.0.1:5000/api/health
+
+Actual passwords must not be committed to the repository.
+
