@@ -14,5 +14,7 @@ __pycache__/
 # Editor settings
 .vscode/
 
-# Vercel local configuration
+# Vercel local configurations
 .vercel/
+
+!backend/.env.example
